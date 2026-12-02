@@ -99,7 +99,7 @@ VALUES
   ('TV', 'LG TV', 250.00, 3);
 
 INSERT INTO
-  Order1 (data, Client_id)
+  Order1 (date, Client_id)
 VALUES
   ('2026-01-10', 1),
   ('2025-05-08', 3),
@@ -122,3 +122,9 @@ SELECT
   *
 FROM
   Category;
+  
+  SELECT * Product;
+  
+  SELECT * Order1;
+
+  SELECT * OrderProduct;
