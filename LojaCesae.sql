@@ -7,7 +7,7 @@ USE LojaCESAE;
 -- SELECT DB_NAME(); VER EM QUE BASE DE DADOS ESTA, SE NA MASTER OU LojaCESAE
 -- Criação da tabela cliente
 CREATE TABLE Client (
-  Client_id   INT           IDENTITY NOT NULL PRIMARY KEY,
+  ClientId   INT           IDENTITY NOT NULL PRIMARY KEY,
   Name        VARCHAR (100),
   Email       VARCHAR (100),
   PhoneNumber VARCHAR (15) ,
@@ -17,37 +17,37 @@ CREATE TABLE Client (
 
 -- Criação da tabela categoria
 CREATE TABLE Category (
-  Id_Category INT           IDENTITY NOT NULL PRIMARY KEY,
+  CategoryId INT           IDENTITY NOT NULL PRIMARY KEY,
   Name        VARCHAR (100),
   Description VARCHAR (250)
 );
 
 -- Criação da tabela produto
 CREATE TABLE Product (
-  Id_Product  INT             IDENTITY NOT NULL PRIMARY KEY,
+  ProductId  INT             IDENTITY NOT NULL PRIMARY KEY,
   Name        VARCHAR (100)  ,
   Description VARCHAR (250)  ,
   Price       DECIMAL (10, 2),
-  Id_Category INT            ,
-  FOREIGN KEY (Id_Category) REFERENCES Category (Id_Category)
+  CategoryId INT            ,
+  FOREIGN KEY (CategoryId) REFERENCES Category (CategoryId)
 );
 
 -- Criação da tabela encomenda
 CREATE TABLE Order1 (
-  Id_order  INT  IDENTITY NOT NULL PRIMARY KEY,
+  OrderId  INT  IDENTITY NOT NULL PRIMARY KEY,
   OrderDate DATE,
-  Client_id INT ,
-  FOREIGN KEY (Client_id) REFERENCES Client (Client_id)
+  ClientId INT ,
+  FOREIGN KEY (ClientId) REFERENCES Client (ClientId)
 );
 
 -- Criação da tabela Order Produto
 CREATE TABLE OrderProduct (
-  id_product_order INT IDENTITY NOT NULL PRIMARY KEY,
-  id_product       INT,
-  id_order         INT,
-  quantity         INT,
-  FOREIGN KEY (id_order) REFERENCES Order1 (id_order),
-  FOREIGN KEY (id_product) REFERENCES Product (id_product)
+  OrderProductId INT IDENTITY NOT NULL PRIMARY KEY,
+  ProductId       INT,
+  OrderId         INT,
+  Quantity         INT,
+  FOREIGN KEY (OrderId) REFERENCES Order1 (OrderId),
+  FOREIGN KEY (ProductId) REFERENCES Product (ProductId)
 );
 
 -- Inserção dos dados na Base de dados
@@ -76,7 +76,7 @@ INSERT  INTO Product (
   Name,
   Description,
   Price,
-  Id_Category
+  CategoryId
 )
 VALUES               ('Keyboard', 'Sony Keyboard', 59.99, 1),
                      ('Mouse', 'Wireless Mouse', 19.99, 1),
@@ -85,16 +85,16 @@ VALUES               ('Keyboard', 'Sony Keyboard', 59.99, 1),
 
 INSERT  INTO Order1 (
   OrderDate,
-  Client_id
+  ClientId
 )
 VALUES              ('2026-01-10', 1),
                     ('2025-05-08', 3),
                     ('2026-10-15', 3);
 
 INSERT  INTO OrderProduct (
-  id_order,
-  id_product,
-  quantity
+  OrderId,
+  ProductId,
+  Quantity
 )
 VALUES                    (1, 1, 1),
                           (2, 1, 2),
@@ -135,7 +135,7 @@ WHERE  Name = 'Technology';
 -- 7.4 Seleciona todas as encomendas feitas pelo cliente com id_client = 3.
 SELECT *
 FROM   Order1
-WHERE  Client_id = 3;
+WHERE  ClientId = 3;
 
 -- 7.5 Seleciona todos os produtos cuja descrição contenha a palavra “SQL”.
 SELECT *
@@ -184,7 +184,7 @@ WHERE  Email LIKE '%@mail.com';
 -- 7.14 Seleciona todos os produtos pertencentes às categorias com id 1, 2 ou 3.
 SELECT *
 FROM   Product
-WHERE  Id_Category IN (1, 2, 3); -- IN DENTRO DO QUE ESTÁ DENTRO DE ()
+WHERE  CategoryId IN (1, 2, 3); -- IN DENTRO DO QUE ESTÁ DENTRO DE ()
 
 -- 7.15 Seleciona todos os produtos com preço entre 10€ e 30€.
 SELECT *
@@ -210,89 +210,89 @@ SELECT MIN(Price) AS MinPrice,
 FROM   Product; -- MIN PREÇO MINIMO | MAX PREÇO MAXIMO
 
 -- 7.20 Calcula o total de quantidade vendida, por produto (usando OrderProduct).
-SELECT   id_product,
-         SUM(quantity) AS TotalQuantity
+SELECT   ProductId,
+         SUM(Quantity) AS TotalQuantity
 FROM     OrderProduct
-GROUP BY id_product; -- SUM SOMATORIO
+GROUP BY ProductId; -- SUM SOMATORIO
 
 -- 7.21 Qual é o número de encomendas que fez cada cliente?
-SELECT   Client_id,
+SELECT   ClientId,
          COUNT(*) AS TotalOrders
 FROM     Order1
-GROUP BY Client_id;
+GROUP BY ClientId;
 
 -- 7.22 Lista o total de produtos, por categoria?
-SELECT   Id_Category,
+SELECT   CategoryId,
          COUNT(*) AS TotalProducts
 FROM     Product
-GROUP BY Id_Category;
+GROUP BY CategoryId;
 
 -- 7.23 Qual é a quantidade total vendida, por produto?
-SELECT   id_product,
-         SUM(quantity) AS TotalQuantity
+SELECT   ProductId,
+         SUM(Quantity) AS TotalQuantity
 FROM     OrderProduct
-GROUP BY id_product;
+GROUP BY ProductId;
 
 -- 7.24 Lista as categorias cujo total de produtos seja superior a 5.
-SELECT   Id_Category,
+SELECT   CategoryId,
          COUNT(*) AS TotalProducts
 FROM     Product
-GROUP BY Id_Category
+GROUP BY CategoryId
 HAVING   COUNT(*) > 5;
 
 -- 7.25 Lista os clientes que fizeram mais de uma encomenda.
-SELECT   Client_id,
+SELECT   ClientId,
          COUNT(*) AS TotalOrders
 FROM     Order1
-GROUP BY Client_id
+GROUP BY ClientId
 HAVING   COUNT(*) > 1;
 
 -- 7.26 Lista os produtos cuja quantidade total vendida seja superior a 10.
-SELECT   id_product,
-         SUM(quantity) AS TotalQuantity
+SELECT   ProductId,
+         SUM(Quantity) AS TotalQuantity
 FROM     OrderProduct
-GROUP BY id_product
-HAVING   SUM(quantity) > 10;
+GROUP BY ProductId
+HAVING   SUM(Quantity) > 10;
 
 -- 7.27 Lista todas as encomendas com o nome do cliente associado.
 SELECT *
 FROM   Order1
        INNER JOIN
        Client
-       ON Client.Client_id = Order1.Client_id;
+       ON Client.ClientId = Order1.ClientId;
 
 -- 7.28 Lista todos os produtos com o nome da categoria associada.
-SELECT Product.Id_Product,
+SELECT Product.ProductId,
        Product.Name,
        Product.Price,
        Category.Name AS CategoryName
 FROM   Product
        INNER JOIN
        Category
-       ON Product.Id_Category = Category.Id_Category;
+       ON Product.CategoryId = Category.CategoryId;
 
 -- 7.29 Lista todos os produtos incluídos na encomenda com id_order = 1.
-SELECT Product.Id_Product,
+SELECT Product.ProductId,
        Product.Name,
-       OrderProduct.quantity
+       OrderProduct.Quantity
 FROM   OrderProduct
        INNER JOIN
        Product
-       ON OrderProduct.id_product = Product.Id_Product
-WHERE  OrderProduct.id_order = 1;
+       ON OrderProduct.ProductId = Product.ProductId
+WHERE  OrderProduct.OrderId = 1;
 
 -- 7.30 Lista todas as encomendas com os produtos e respetivas quantidades.
 SELECT Order1.Id_Order,
        Order1.OrderDate,
        Product.Name AS ProductName,
-       OrderProduct.quantity
+       OrderProduct.Quantity
 FROM   Order1
        INNER JOIN
        OrderProduct
-       ON Order1.Id_Order = OrderProduct.id_order
+       ON Order1.Id_Order = OrderProduct.OrderId
        INNER JOIN
        Product
-       ON OrderProduct.id_product = Product.Id_Product;
+       ON OrderProduct.ProductId = Product.ProductId;
 
 -- 7.31 Lista o nome do cliente, a data da encomenda e o nome dos produtos comprados.
 SELECT Client.Name,
@@ -301,34 +301,34 @@ SELECT Client.Name,
 FROM   Order1
        INNER JOIN
        OrderProduct
-       ON Order1.Id_Order = OrderProduct.id_order
+       ON Order1.Id_Order = OrderProduct.OrderId
        INNER JOIN
        Product
-       ON OrderProduct.id_product = Product.Id_Product
+       ON OrderProduct.ProductId = Product.ProductId
        INNER JOIN
        Client
-       ON Order1.Client_id = Client.Client_id;
+       ON Order1.ClientId = Client.ClientId;
 
 -- 7.32 Conta quantos produtos existem na categoria “Technology”.
 SELECT COUNT(*)
 FROM   Product
-WHERE  Id_Category = (SELECT Id_Category FROM Category WHERE Name = 'Technology');
+WHERE  CategoryId = (SELECT CategoryId FROM Category WHERE Name = 'Technology');
 
 -- 7.33 Seleciona todos os clientes que têm pelo menos uma encomenda.
 SELECT *
 FROM Client
-WHERE Client_id IN (SELECT Client_id FROM Order1);
+WHERE ClientId IN (SELECT ClientId FROM Order1);
 
 
 -- 7.34 Seleciona todos os produtos que já foram vendidos pelo menos uma vez.
 SELECT *
 FROM Product
-WHERE Id_Product IN (SELECT id_product FROM OrderProduct);
+WHERE ProductId IN (SELECT ProductId FROM OrderProduct);
 
 -- 7.35 Seleciona todas as categorias que têm produtos associados.
 SELECT *
 FROM Category
-WHERE Id_Category IN (SELECT Id_Category FROM Product);
+WHERE CategoryId IN (SELECT CategoryId FROM Product);
 
 -- 7.36 Seleciona os 2 produtos mais caros.
 SELECT TOP 2 * --TOP 2 DA OS MAIS CAROS
@@ -338,7 +338,7 @@ ORDER BY Price DESC;
 -- 7.37 Seleciona os 2 clientes mais recentes (com base no id_client).
 SELECT TOP 2 *
 FROM Client
-ORDER BY Client_id DESC;
+ORDER BY ClientId DESC;
 
 -- 7.38 Seleciona as 2 encomendas mais recentes.
 SELECT TOP 2 *
@@ -348,61 +348,61 @@ ORDER BY OrderDate DESC;
 -- 7.39 Visualizar as datas das encomendas feitas pelo cliente Carlos Sousa.
 SELECT OrderDate
 FROM Order1 
-WHERE Client_id = (SELECT Client_id FROM Client WHERE Name = 'Carlos Sousa');
+WHERE ClientId = (SELECT ClientId FROM Client WHERE Name = 'Carlos Sousa');
 
 -- 7.40 Qual é o número total de encomendas?
 SELECT COUNT(*) AS TotalOrders
 FROM Order1
 
 -- 7.41 Qual é a quantidade de clientes, distintos, que fizeram encomendas?
-SELECT COUNT(DISTINCT Client_id) AS TotalDistinctClients
+SELECT COUNT(DISTINCT ClientId) AS TotalDistinctClients
 FROM Order1
 
 -- 7.42 Qual a quantidade total vendida, por produto?
-SELECT id_product, SUM(quantity) AS TotalQuantity
+SELECT ProductId, SUM(Quantity) AS TotalQuantity
 FROM OrderProduct 
-GROUP BY id_product;
+GROUP BY ProductId;
 
 -- 7.43 Qual é o total de vendas, por categoria?
-SELECT Category.Id_Category, SUM(OrderProduct.quantity) AS TotalSales
+SELECT Category.CategoryId, SUM(OrderProduct.Quantity) AS TotalSales
 FROM OrderProduct
-       INNER JOIN Product ON OrderProduct.id_product = Product.Id_Product
-       INNER JOIN Category ON Product.Id_Category = Category.Id_Category
-GROUP BY Category.Id_Category;
+       INNER JOIN Product ON OrderProduct.ProductId = Product.ProductId
+       INNER JOIN Category ON Product.CategoryId = Category.CategoryId
+GROUP BY Category.CategoryId;
 
 -- 7.44 Qual é o produto mais vendido?
-SELECT TOP 1 id_product,
-       SUM(quantity) AS TotalQuantity
+SELECT TOP 1 ProductId,
+       SUM(Quantity) AS TotalQuantity
 FROM OrderProduct
-GROUP BY id_product
-ORDER BY SUM(quantity) DESC;
+GROUP BY ProductId
+ORDER BY SUM(Quantity) DESC;
 
 -- 7.45 Identificar encomendas acima dos 50€.
-SELECT OrderProduct.id_order,
-       SUM(OrderProduct.quantity * Product.Price) AS TotalAmount
+SELECT OrderProduct.OrderId,
+       SUM(OrderProduct.Quantity * Product.Price) AS TotalAmount
 FROM OrderProduct
        INNER JOIN
        Product
-       ON OrderProduct.id_product = Product.Id_Product
-GROUP BY OrderProduct.id_order
-HAVING SUM(OrderProduct.quantity * Product.Price) > 50;
+       ON OrderProduct.ProductId = Product.ProductId
+GROUP BY OrderProduct.OrderId
+HAVING SUM(OrderProduct.Quantity * Product.Price) > 50;
 
 -- 7.46 Qual é a média de produtos, por encomenda?
 SELECT AVG(TotalQuantity) AS AverageProductsPerOrder
-FROM (SELECT id_order, COUNT(id_product) AS TotalQuantity
+FROM (SELECT OrderId, COUNT(ProductId) AS TotalQuantity
       FROM OrderProduct
-      GROUP BY id_order) AS OrderCounts;
+      GROUP BY OrderId) AS OrderCounts;
 
 -- 7.47 Qual é o total faturado, por encomenda?
-SELECT id_order, SUM(quantity * Product.Price) AS TotalAmount
+SELECT OrderId, SUM(Quantity * Product.Price) AS TotalAmount
 FROM OrderProduct
-       INNER JOIN Product ON OrderProduct.id_product = Product.Id_Product
-GROUP BY id_order;
+       INNER JOIN Product ON OrderProduct.ProductId = Product.ProductId
+GROUP BY OrderId;
 
 -- 7.48 Aumentar 1€ aos produtos da categoria “Technology”.
 UPDATE Product -- UPDATE ATUALIZA A TABELA
 SET Price = Price + 1 -- SET DIZ COMO ALTERAR
-WHERE Id_Category = (SELECT Id_Category FROM Category WHERE Name = 'Technology');
+WHERE CategoryId = (SELECT CategoryId FROM Category WHERE Name = 'Technology');
 
 -- 7.49 Atualizar o e-mail da cliente Ana Silva.
 UPDATE Client
@@ -417,3 +417,185 @@ WHERE Name = 'Diana Martins';
 -- 7.51 Voltar a inserir a cliente Diana Martins na tabela Client.
 INSERT INTO Client (Name, Email, PhoneNumber, Address, City)
 VALUES ('Diana Martins', 'diana@sapo.pt', '987645321', 'Avenida da Liberdade 2', 'Lisboa');
+
+--SQL AVANÇADO
+
+-- 8.1) Cria uma view denominada vw_OrderDetails que apresente:
+/*OrderId
+ Date
+ Client Name
+ Product Name
+ Quantity
+ Price
+ Total por linha (Price × Quantity)
+A view deve juntar as tabelas:
+ Order1
+ Client
+ OrderProduct
+ Product*/
+
+USE LojaCESAE;
+GO
+
+CREATE VIEW vw_OrderDetails AS
+SELECT
+  o.OrderId AS OrderId,
+  o.OrderDate AS [Date],
+  c.Name AS NomeCliente,
+  p.Name AS NomeProduto,
+  op.quantitity AS Quantity,
+  p.Price,
+  (p.Price * op.quantitity) AS TotalLinha
+FROM
+  Order1 o
+  JOIN Client c ON c.ClientId = o.ClientId
+  JOIN OrderProduct op ON o.OrderId = op.OrderId
+  JOIN Product p ON p.ProductId = op.ProductId;
+GO
+
+--8.2) Executa três queries para testar a view.
+
+-- Query 1: Ver todos os detalhes das encomendas
+SELECT *
+FROM vw_OrderDetails;
+
+-- Query 2: Ver apenas as encomendas de um cliente específico
+SELECT *
+FROM vw_OrderDetails
+WHERE NomeCliente = 'Carlos Sousa';
+
+-- Query 3: Ver o total gasto (soma de TotalLinha) por cliente
+SELECT
+  OrderId,
+  SUM(TotalLinha) AS TotalGasto
+FROM vw_OrderDetails
+GROUP BY OrderId
+
+-- query 4 apagar a view
+
+drop view vw_OrderDetails
+
+--8.3) Cria o índice idx_ProductName na tabela Product, na coluna Name, para acelerar pesquisas pelo nome do produto.
+CREATE INDEX idx_ProductName
+ON Product (Name);
+
+--8.4) Executa uma pesquisa por nome de produto.
+SELECT *
+FROM Product
+WHERE Name like '%ou%';
+
+--8.5) Ativa o plano de execução e verifica se o índice foi utilizado.
+
+-- clica em query
+
+-- seleciona include actual execution plan
+
+-- executa novamente a query acima
+
+-- apagar o index
+DROP INDEX idx_ProductName ON Product;
+
+--8.6) Adicionar o atributo TotalPrice à tabela Order1.
+ALTER TABLE Order1
+ADD TotalPrice DECIMAL(10, 2) NULL;
+
+select * from Order1;
+
+--8.7) Criar o trigger que atualiza o TotalPrice.
+CREATE TRIGGER trg_UpdateTotalPrice
+ON OrderProduct
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    -- Recalcular o total
+    UPDATE o
+    SET o.TotalPrice = ISNULL(t.TotalPrice, 0)
+    FROM Order1 o
+    LEFT JOIN
+    (
+        SELECT
+            op.OrderId,
+            SUM(op.quantitity * p.Price) AS TotalPrice
+        FROM OrderProduct op
+        INNER JOIN Product p
+            ON op.ProductId = p.ProductId
+        GROUP BY op.OrderId
+    ) t
+        ON o.OrderId = t.OrderId;
+END;
+GO
+
+--8.8) Verificar se o trigger funciona, verificando se o TotalPrice atualiza com a introdução de novos dados.
+SELECT *
+FROM sys.triggers
+WHERE name = 'trg_UpdateTotalPrice';
+
+-- inserir novos dados
+
+INSERT INTO Client (Name, Email, Adress, City, PhoneNumber)
+VALUES ('Manuel Silva', 'manuel@gmail.com', 'Rua dos Cravos 100', 'Porto', '912345778');
+
+INSERT INTO Category (Name, Description)
+VALUES ('Storage', 'Armazenamento');
+
+INSERT INTO Product (Name, Price, Description, CategoryId)
+VALUES ('Pendrive', 40.00, 'Kodak Pendrive', 5),
+       ('External Disk', 100.00, 'Intenso External Disk', 5);
+
+INSERT INTO Order1 ([date], ClientId)
+VALUES ('2024-03-20', 7);
+
+INSERT INTO OrderProduct (OrderId, ProductId, quantitity)
+VALUES (5, 7, 1),
+       (5, 6, 2);
+
+
+--verificar o totalprice
+
+SELECT *
+FROM Client;
+
+select *
+from Product;
+
+select *
+from Category;
+
+select *
+from Product;
+
+select *
+from OrderProduct;
+
+-- apagar trigger
+
+drop trigger trg_UpdateTotalPrice;
+
+
+
+--8.9) Criar uma stored procedure para inserir um novo cliente na tabela Client, executá-la, verificar se o novo cliente foi criado corretamente, apagar a stored procedure e verificar se foi eliminada.
+
+--criar a store procedure
+
+CREATE PROCEDURE sp_InsertClient
+    @Name VARCHAR(100),
+    @City VARCHAR(50)
+AS
+BEGIN
+    INSERT INTO Client (Name, City)
+    VALUES (@Name, @City);
+END;
+GO
+
+--executar a store procedure
+
+select * from Client;
+
+exec sp_InsertClient @name = 'Joao Pereira', @city = 'Porto';
+
+select *
+from Client;
+
+-- apagar a procedure
+
+drop procedure sp_InsertClient;
