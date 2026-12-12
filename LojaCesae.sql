@@ -1,5 +1,12 @@
+-- apagar a base de dados antiga (se existir), para a recriar com os nomes novos
+USE master;
+GO
+DROP DATABASE IF EXISTS LojaCESAE;
+GO
+
 -- criar a base de dados
 CREATE DATABASE LojaCESAE;
+GO
 
 --usar a base de dados LojaCESAE
 USE LojaCESAE;
@@ -154,7 +161,7 @@ ORDER BY Price DESC;
 
 -- 7.8 Lista todas as encomendas ordenadas da mais recente para a mais antiga.
 SELECT   *
-FROM     ORDER1
+FROM     Order1
 ORDER BY OrderDate DESC; -- ORDER BY (ORDENAR) DESC ORDEM DESCENDESTE ASC ORDEM ASCENDENTE
 
 -- 7.9 Lista todas as moradas distintas onde existem clientes.
@@ -282,14 +289,14 @@ FROM   OrderProduct
 WHERE  OrderProduct.OrderId = 1;
 
 -- 7.30 Lista todas as encomendas com os produtos e respetivas quantidades.
-SELECT Order1.Id_Order,
+SELECT Order1.OrderId,
        Order1.OrderDate,
        Product.Name AS ProductName,
        OrderProduct.Quantity
 FROM   Order1
        INNER JOIN
        OrderProduct
-       ON Order1.Id_Order = OrderProduct.OrderId
+       ON Order1.OrderId = OrderProduct.OrderId
        INNER JOIN
        Product
        ON OrderProduct.ProductId = Product.ProductId;
@@ -301,7 +308,7 @@ SELECT Client.Name,
 FROM   Order1
        INNER JOIN
        OrderProduct
-       ON Order1.Id_Order = OrderProduct.OrderId
+       ON Order1.OrderId = OrderProduct.OrderId
        INNER JOIN
        Product
        ON OrderProduct.ProductId = Product.ProductId
@@ -421,31 +428,31 @@ VALUES ('Diana Martins', 'diana@sapo.pt', '987645321', 'Avenida da Liberdade 2',
 --SQL AVANÇADO
 
 -- 8.1) Cria uma view denominada vw_OrderDetails que apresente:
-/*OrderId
- Date
- Client Name
- Product Name
- Quantity
- Price
- Total por linha (Price × Quantity)
+/*Order_Id
+ Date
+ Client Name
+ Product Name
+ Quantity
+ Price
+ Total por linha (Price × Quantity)
 A view deve juntar as tabelas:
- Order1
- Client
- OrderProduct
- Product*/
+ Order1
+ Client
+ OrderProduct
+ Product*/
 
 USE LojaCESAE;
 GO
 
 CREATE VIEW vw_OrderDetails AS
 SELECT
-  o.OrderId AS OrderId,
+  o.OrderId,
   o.OrderDate AS [Date],
-  c.Name AS NomeCliente,
-  p.Name AS NomeProduto,
-  op.quantitity AS Quantity,
+  c.Name AS ClientName,
+  p.Name AS ProductName,
+  op.Quantity,
   p.Price,
-  (p.Price * op.quantitity) AS TotalLinha
+  (p.Price * op.Quantity) AS LineTotal
 FROM
   Order1 o
   JOIN Client c ON c.ClientId = o.ClientId
@@ -462,18 +469,18 @@ FROM vw_OrderDetails;
 -- Query 2: Ver apenas as encomendas de um cliente específico
 SELECT *
 FROM vw_OrderDetails
-WHERE NomeCliente = 'Carlos Sousa';
+WHERE ClientName = 'Carlos Sousa';
 
--- Query 3: Ver o total gasto (soma de TotalLinha) por cliente
+-- Query 3: Ver o total gasto (soma de LineTotal) por cliente
 SELECT
-  OrderId,
-  SUM(TotalLinha) AS TotalGasto
+  ClientName,
+  SUM(LineTotal) AS TotalSpent
 FROM vw_OrderDetails
-GROUP BY OrderId
+GROUP BY ClientName;
 
 -- query 4 apagar a view
 
-drop view vw_OrderDetails
+DROP VIEW vw_OrderDetails;
 
 --8.3) Cria o índice idx_ProductName na tabela Product, na coluna Name, para acelerar pesquisas pelo nome do produto.
 CREATE INDEX idx_ProductName
@@ -482,7 +489,7 @@ ON Product (Name);
 --8.4) Executa uma pesquisa por nome de produto.
 SELECT *
 FROM Product
-WHERE Name like '%ou%';
+WHERE Name = 'Mouse'; -- com '%ou%' o índice não é usado (Scan em vez de Seek)
 
 --8.5) Ativa o plano de execução e verifica se o índice foi utilizado.
 
@@ -499,7 +506,8 @@ DROP INDEX idx_ProductName ON Product;
 ALTER TABLE Order1
 ADD TotalPrice DECIMAL(10, 2) NULL;
 
-select * from Order1;
+SELECT * FROM Order1;
+GO
 
 --8.7) Criar o trigger que atualiza o TotalPrice.
 CREATE TRIGGER trg_UpdateTotalPrice
@@ -515,7 +523,7 @@ BEGIN
     (
         SELECT
             op.OrderId,
-            SUM(op.quantitity * p.Price) AS TotalPrice
+            SUM(op.Quantity * p.Price) AS TotalPrice
         FROM OrderProduct op
         INNER JOIN Product p
             ON op.ProductId = p.ProductId
@@ -532,7 +540,7 @@ WHERE name = 'trg_UpdateTotalPrice';
 
 -- inserir novos dados
 
-INSERT INTO Client (Name, Email, Adress, City, PhoneNumber)
+INSERT INTO Client (Name, Email, Address, City, PhoneNumber)
 VALUES ('Manuel Silva', 'manuel@gmail.com', 'Rua dos Cravos 100', 'Porto', '912345778');
 
 INSERT INTO Category (Name, Description)
@@ -542,35 +550,27 @@ INSERT INTO Product (Name, Price, Description, CategoryId)
 VALUES ('Pendrive', 40.00, 'Kodak Pendrive', 5),
        ('External Disk', 100.00, 'Intenso External Disk', 5);
 
-INSERT INTO Order1 ([date], ClientId)
-VALUES ('2024-03-20', 7);
+-- confirma os IDs com SELECT antes de inserir: o IDENTITY não reutiliza números apagados
+INSERT INTO Order1 (OrderDate, ClientId)
+VALUES ('2024-03-20', 6); -- Manuel Silva
 
-INSERT INTO OrderProduct (OrderId, ProductId, quantitity)
-VALUES (5, 7, 1),
-       (5, 6, 2);
+INSERT INTO OrderProduct (OrderId, ProductId, Quantity)
+VALUES (4, 5, 1),  -- encomenda 4: 1 Pendrive
+       (4, 6, 2);  -- encomenda 4: 2 External Disk
 
 
---verificar o totalprice
+--verificar o totalprice (encomenda 4 deve ter 1×40 + 2×100 = 240.00)
 
 SELECT *
-FROM Client;
+FROM Order1;
 
-select *
-from Product;
-
-select *
-from Category;
-
-select *
-from Product;
-
-select *
-from OrderProduct;
+SELECT *
+FROM OrderProduct;
 
 -- apagar trigger
 
-drop trigger trg_UpdateTotalPrice;
-
+DROP TRIGGER trg_UpdateTotalPrice;
+GO
 
 
 --8.9) Criar uma stored procedure para inserir um novo cliente na tabela Client, executá-la, verificar se o novo cliente foi criado corretamente, apagar a stored procedure e verificar se foi eliminada.
@@ -589,13 +589,18 @@ GO
 
 --executar a store procedure
 
-select * from Client;
+SELECT * FROM Client;
 
-exec sp_InsertClient @name = 'Joao Pereira', @city = 'Porto';
+EXEC sp_InsertClient @Name = 'Joao Pereira', @City = 'Porto';
 
-select *
-from Client;
+SELECT *
+FROM Client;
 
 -- apagar a procedure
 
-drop procedure sp_InsertClient;
+DROP PROCEDURE sp_InsertClient;
+
+-- verificar se foi eliminada (não deve devolver nenhuma linha)
+SELECT *
+FROM sys.procedures
+WHERE name = 'sp_InsertClient';
